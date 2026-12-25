@@ -25,4 +25,4 @@ Build for production:
 npm run build
 ```
 
-> **Note:** Sample data is pre-loaded in memory for UI exploration. Click **Reset** in the sidebar footer to restore initial data. For live Canvas LMS sync, run the app locally via `npm run dev` so the `/api/canvas-proxy` Vite middleware is active.
+> **Note:** Sample data is pre-loaded in memory for UI exploration. Click **Reset** in the sidebar footer to restore initial data. Live Canvas LMS syncing works both locally via Vite's `/api/canvas-proxy` middleware and in production on Vercel via the `api/canvas-proxy.ts` Serverless Function.
