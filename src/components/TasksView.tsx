@@ -24,6 +24,8 @@ interface TasksViewProps {
   onToggleTask: (id: string) => void;
   onAddTask: (task: Omit<TaskItem, 'id' | 'completed'>) => void;
   onDeleteTask: (id: string) => void;
+  onAddActivity: (name: string) => void;
+  onDeleteActivity: (id: string) => void;
 }
 
 export function TasksView({
@@ -33,12 +35,15 @@ export function TasksView({
   onToggleTask,
   onAddTask,
   onDeleteTask,
+  onAddActivity,
+  onDeleteActivity,
 }: TasksViewProps) {
   const [kindFilter, setKindFilter] = useState<'all' | TaskKind>('all');
   const [priorityFilter, setPriorityFilter] = useState<'all' | Priority>('all');
   const [search, setSearch] = useState('');
   const [showCompleted, setShowCompleted] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
+  const [newActivityName, setNewActivityName] = useState('');
 
   // Add Task form state
   const [title, setTitle] = useState('');
@@ -327,64 +332,111 @@ export function TasksView({
             </p>
 
             <div className="mt-4 space-y-3">
-              {activities.map((act) => {
-                const tone = TONE_STYLES[act.tone];
-                const actTasks = tasks.filter(
-                  (t) => t.kind === 'extra' && t.categoryId === act.id
-                );
-                const done = actTasks.filter((t) => t.completed).length;
-                return (
-                  <div
-                    key={act.id}
-                    className="rounded-xl border border-[#EFE8DC] bg-[#FAF7F2]/70 p-3.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${tone.dot}`} />
-                        <span className="truncate text-[13.5px] font-semibold text-[#2B2622]">
-                          {act.name}
+              {activities.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-[#D6CBB9] bg-[#FAF7F2] px-4 py-5 text-center text-[12.5px] text-[#8A7F73]">
+                  No activities yet. Add a club, sport, or hobby below.
+                </div>
+              ) : (
+                activities.map((act) => {
+                  const tone = TONE_STYLES[act.tone];
+                  const actTasks = tasks.filter(
+                    (t) => t.kind === 'extra' && t.categoryId === act.id
+                  );
+                  const done = actTasks.filter((t) => t.completed).length;
+                  return (
+                    <div
+                      key={act.id}
+                      className="group rounded-xl border border-[#EFE8DC] bg-[#FAF7F2]/70 p-3.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${tone.dot}`} />
+                          <span className="truncate text-[13.5px] font-semibold text-[#2B2622]">
+                            {act.name}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#FAF0DC] px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#8F5F14]">
+                            <Flame className="h-3 w-3" />
+                            {act.streakDays}d
+                          </span>
+                          <button
+                            onClick={() => onDeleteActivity(act.id)}
+                            className="opacity-0 group-hover:opacity-100 rounded-md p-1 text-[#9A8F83] hover:bg-[#FBE9E7] hover:text-[#B5463F] transition-all cursor-pointer"
+                            title="Remove activity"
+                            aria-label="Remove activity"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </button>
+                        </div>
+                      </div>
+                      <div className="mt-2 flex items-center justify-between text-[11.5px] text-[#7E7368]">
+                        <span>Goal: {act.weeklyGoalHours}h / week</span>
+                        <span>
+                          {done}/{actTasks.length} tasks done
                         </span>
                       </div>
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FAF0DC] px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#8F5F14]">
-                        <Flame className="h-3 w-3" />
-                        {act.streakDays}d
-                      </span>
                     </div>
-                    <div className="mt-2 flex items-center justify-between text-[11.5px] text-[#7E7368]">
-                      <span>Goal: {act.weeklyGoalHours}h / week</span>
-                      <span>
-                        {done}/{actTasks.length} tasks done
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })
+              )}
             </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const trimmed = newActivityName.trim();
+                if (!trimmed) return;
+                onAddActivity(trimmed);
+                setNewActivityName('');
+              }}
+              className="mt-3 flex items-center gap-2"
+            >
+              <input
+                type="text"
+                value={newActivityName}
+                onChange={(e) => setNewActivityName(e.target.value)}
+                placeholder="Add activity or club..."
+                className="min-w-0 flex-1 rounded-xl border border-[#DFD6C7] bg-[#FAF7F2] px-3 py-1.5 text-[12.5px] text-[#2B2622] placeholder-[#A4998D] outline-none focus:border-[#C25E40]"
+              />
+              <button
+                type="submit"
+                className="shrink-0 rounded-xl bg-[#2B2622] px-3 py-1.5 text-[12px] font-semibold text-[#FAF7F2] hover:bg-[#3F3832] cursor-pointer"
+              >
+                Add
+              </button>
+            </form>
           </section>
 
           <section className="rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-5 shadow-[0_1px_2px_rgba(43,38,34,0.03)]">
             <h2 className="font-display text-lg font-medium text-[#2B2622]">
-              4th Sem Subjects
+              Subjects
             </h2>
             <div className="mt-3 flex flex-wrap gap-2">
-              {subjects.map((sub) => {
-                const pending = tasks.filter(
-                  (t) => t.kind === 'academic' && t.categoryId === sub.id && !t.completed
-                ).length;
-                return (
-                  <div
-                    key={sub.id}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[12px] font-medium ${TONE_STYLES[sub.tone].badge}`}
-                  >
-                    <span>{sub.shortName}</span>
-                    {pending > 0 && (
-                      <span className="rounded-full bg-white/70 px-1.5 text-[10.5px] font-semibold tabular-nums">
-                        {pending}
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
+              {subjects.length === 0 ? (
+                <p className="text-[12.5px] text-[#8A7F73]">
+                  No subjects added yet. Add them in Attendance.
+                </p>
+              ) : (
+                subjects.map((sub) => {
+                  const pending = tasks.filter(
+                    (t) => t.kind === 'academic' && t.categoryId === sub.id && !t.completed
+                  ).length;
+                  return (
+                    <div
+                      key={sub.id}
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[12px] font-medium ${TONE_STYLES[sub.tone].badge}`}
+                    >
+                      <span>{sub.shortName}</span>
+                      {pending > 0 && (
+                        <span className="rounded-full bg-white/70 px-1.5 text-[10.5px] font-semibold tabular-nums">
+                          {pending}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })
+              )}
             </div>
           </section>
         </div>

@@ -10,6 +10,7 @@ import {
   Play,
   RotateCcw,
   Timer,
+  Trash2,
   X,
 } from 'lucide-react';
 import { TimerMode, ViewId } from '../types';
@@ -21,12 +22,15 @@ interface SidebarProps {
   lowAttendanceCount: number;
   canvasPendingCount: number;
   canvasLiveConnected: boolean;
+  dataMode: 'sample' | 'custom' | 'empty';
+  weeklySessionCount: number;
   timerRunning: boolean;
   timerSecondsLeft: number;
   timerMode: TimerMode;
   timerLabel: string;
   onToggleTimer: () => void;
   onResetSampleData: () => void;
+  onRequestClearAll: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
 }
@@ -44,12 +48,15 @@ export function Sidebar({
   lowAttendanceCount,
   canvasPendingCount,
   canvasLiveConnected,
+  dataMode,
+  weeklySessionCount,
   timerRunning,
   timerSecondsLeft,
   timerMode,
   timerLabel,
   onToggleTimer,
   onResetSampleData,
+  onRequestClearAll,
   mobileOpen,
   onCloseMobile,
 }: SidebarProps) {
@@ -70,7 +77,7 @@ export function Sidebar({
     {
       id: 'tasks',
       label: 'Tasks & Activities',
-      subtitle: '4th sem & clubs',
+      subtitle: 'Assignments & goals',
       icon: CheckSquare,
       badge: pendingTodayCount > 0 ? pendingTodayCount : undefined,
       badgeTone: 'warm',
@@ -131,7 +138,7 @@ export function Sidebar({
                 SemFlow
               </div>
               <div className="mt-1 text-[11px] font-medium tracking-wide text-[#7E7368] uppercase">
-                4th Sem · Study Desk
+                Study Desk
               </div>
             </div>
           </button>
@@ -271,18 +278,20 @@ export function Sidebar({
                   <span>Study Rhythm</span>
                 </div>
                 <span className="font-mono text-xs font-semibold text-[#C25E40] tabular-nums">
-                  9 days
+                  {weeklySessionCount} {weeklySessionCount === 1 ? 'log' : 'logs'}
                 </span>
               </div>
               <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#7E7368]">
-                Consistent across lectures, DBMS revision &amp; evening gym.
+                {weeklySessionCount > 0
+                  ? 'Keep your daily momentum steady across lectures and activities.'
+                  : 'Start a focus session to build your study rhythm.'}
               </p>
               <div className="mt-3 flex items-center gap-1.5">
                 {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, idx) => (
                   <div
                     key={idx}
                     className={`flex h-6 flex-1 items-center justify-center rounded-md text-[10px] font-semibold ${
-                      idx < 5
+                      weeklySessionCount > 0 && idx < Math.min(5, weeklySessionCount)
                         ? 'bg-[#C25E40] text-[#FFFDF9]'
                         : 'bg-[#EAE2D6] text-[#9A8F83]'
                     }`}
@@ -338,19 +347,46 @@ export function Sidebar({
             </div>
           </div>
 
-          <div className="flex items-center justify-between px-1.5 pt-0.5 text-[11px] text-[#8A7F73]">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#4D745C]" />
-              Sample data mode
-            </span>
-            <button
-              onClick={onResetSampleData}
-              className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium text-[#6B6157] hover:bg-[#E7E0D4] hover:text-[#2B2622] transition-colors"
-              title="Reset sample data"
-            >
-              <RotateCcw className="h-3 w-3" />
-              Reset
-            </button>
+          <div className="space-y-1.5 px-1.5 pt-0.5 text-[11px] text-[#8A7F73]">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    dataMode === 'sample'
+                      ? 'bg-[#BA8028]'
+                      : dataMode === 'empty'
+                      ? 'bg-[#9A8F83]'
+                      : 'bg-[#4D745C]'
+                  }`}
+                />
+                {dataMode === 'sample'
+                  ? 'Sample data'
+                  : dataMode === 'empty'
+                  ? 'Blank workspace'
+                  : 'Saved locally'}
+              </span>
+              <span className="text-[10px] uppercase tracking-wider text-[#A2978B]">
+                Auto-saved
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={onRequestClearAll}
+                className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-[#E6C5BF] bg-[#FCF2F0] px-2 py-1 text-[11px] font-medium text-[#A33B34] hover:bg-[#F7DFDC] transition-colors cursor-pointer"
+                title="Clear all sample data and start blank"
+              >
+                <Trash2 className="h-3 w-3" />
+                Start fresh
+              </button>
+              <button
+                onClick={onResetSampleData}
+                className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-[#DFD6C7] bg-[#FAF7F2] px-2 py-1 text-[11px] font-medium text-[#5C534A] hover:bg-[#E7E0D4] hover:text-[#2B2622] transition-colors cursor-pointer"
+                title="Restore sample data"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Sample
+              </button>
+            </div>
           </div>
         </div>
       </aside>

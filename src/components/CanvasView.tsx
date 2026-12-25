@@ -248,7 +248,9 @@ export function CanvasView({
               <span className="text-[13.5px] font-semibold text-[#2B2622]">
                 {connection.mode === 'live'
                   ? `Connected to ${connection.baseUrl}`
-                  : 'Preview mode · Sample 4th Semester Canvas'}
+                  : connection.mode === 'disconnected'
+                  ? 'Canvas not connected yet'
+                  : 'Preview mode · Sample Canvas courses'}
               </span>
               <span className="text-[11.5px] text-[#6B6157]">
                 · {connection.lastSyncedLabel}
@@ -256,12 +258,14 @@ export function CanvasView({
             </div>
             <p className="mt-0.5 text-[12px] text-[#6B6157]">
               {connection.mode === 'live'
-                ? `${courses.length} active courses and ${assignments.length} assignments loaded via local read-only proxy.`
+                ? `${courses.length} active courses and ${assignments.length} assignments loaded via read-only proxy.`
+                : connection.mode === 'disconnected'
+                ? 'Click “Connect live Canvas” to sync your real courses, syllabi, and assignments, or load sample data to preview.'
                 : 'Showing sample Canvas courses & assignments so you can test the flow. Click “Connect live Canvas” to pull your real account.'}
             </p>
           </div>
         </div>
-        {connection.mode === 'live' && (
+        {(connection.mode === 'live' || connection.mode === 'disconnected') && (
           <button
             onClick={() => {
               onLoadDemoCanvas();
@@ -269,7 +273,7 @@ export function CanvasView({
             }}
             className="shrink-0 rounded-xl border border-[#C2D4C8] bg-[#FFFDF9] px-3 py-1.5 text-[12px] font-medium text-[#395B46] hover:bg-[#F5FAF6] cursor-pointer"
           >
-            Switch to sample
+            Load sample
           </button>
         )}
       </div>
