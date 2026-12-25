@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-paper: #FAF7F2;
+  --color-linen: #F4EFE7;
+  --color-card: #FFFDF9;
+  --color-sand: #EDE6DA;
+  --color-border-warm: #E5DDD0;
+  --color-border-strong: #D6CBB9;
+
+  --color-ink: #2B2622;
+  --color-ink-muted: #6B6157;
+  --color-ink-subtle: #9A8F83;
+
+  --color-terracotta: #C25E40;
+  --color-terracotta-hover: #AD4F33;
+  --color-terracotta-soft: #F7E8E2;
+
+  --color-sage: #4D745C;
+  --color-sage-soft: #E5EFE8;
+
+  --color-amber-warm: #BA8028;
+  --color-amber-soft: #FAF0DC;
+
+  --color-slate-ink: #4A6A85;
+  --color-slate-soft: #E6EDF3;
+
+  --color-plum: #795C7A;
+  --color-plum-soft: #EFE8EF;
+
+  --color-rose-alert: #B5463F;
+  --color-rose-soft: #FBE9E7;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(rgba(160, 142, 120, 0.08) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-serif);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle warm scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #D8CEBF;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #C4B7A4;
+}
+
+@keyframes gentleFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: gentleFadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes softPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.animate-soft-pulse {
+  animation: softPulse 2s ease-in-out infinite;
+}
